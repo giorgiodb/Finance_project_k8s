@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: server
+  labels:
+    app: server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: server
+  template:
+    metadata:
+      labels:
+        app: server
+    spec:
+      containers:
+        - name: server
+          image: giorgiodibartolo/hw3-server:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 50051
+            - containerPort: 50052
+          env:
+            - name: DATABASE_URL
+              value: "postgresql://hw1:password@database:5432/mydb"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: server
+  labels:
+    app: server
+spec:
+  selector:
+    app: server
+  ports:
+    - name: command-port
+      protocol: TCP
+      port: 50051
+      targetPort: 50051
+      nodePort: 30051
+    - name: query-port
+      protocol: TCP
+      port: 50052
+      targetPort: 50052
+      nodePort: 30052
+  type: NodePort

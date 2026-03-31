@@ -1,0 +1,68 @@
+groups:
+  - name: hw3_alerts
+    rules:
+      - alert: service_down
+        expr: up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Servizio non raggiungibile"
+          description: "Il servizio {{ $labels.service }} è stato non raggiungibile per più di 30 secondi."
+
+      #----------DATA_COLLECTOR
+      - alert: HighRequestCount
+        expr: increase(request_count_total[1m]) > 100
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Alto numero di richieste"
+          description: "Il servizio {{ $labels.service }} ha ricevuto più di 100 richieste al minuto."
+
+      - alert: HighDownloadTime
+        expr: download_time > 0.2
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Tempo di download elevato"
+          description: "Il tempo di download del servizio {{ $labels.service }} ha superato 0.2 secondi (valore: {{ $value }})."
+
+      #----------ALERT_SYSTEM
+      - alert: HighDBScanDuration
+        expr: db_scan_duration > 0.2
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Tempo impiegato per scandire il database elevato"
+          description: "Il tempo di esecuzione per scandire il db del servizio {{ $labels.service }} ha superato 0.2 secondi (valore: {{ $value }})."
+
+      - alert: HighAlertGenerated
+        expr: increase(alerts_generated_total[1m]) > 40
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Alto numero di alert generati"
+          description: "Il servizio {{ $labels.service }} sta generando più di 40 alert al minuto (valore: {{ $value }})."
+
+      #----------ALERT_NOTIFIER_SYSTEM
+      - alert: HighKafkaIdleTime
+        expr: kafka_idle_time > 30
+        for: 45s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kafka idle time alto"
+          description: "Il consumer Kafka del servizio {{ $labels.service }} è inattivo da più di 30 secondi."
+      
+      - alert: LowEmailSendRate
+        expr: increase(emails_send_total[1m]) < 15
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Basso tasso di invio email"
+          description: "Il tasso di email inviate dal servizio {{ $labels.service }} è inferiore a 15 al minuto nell'ultimo minuto."

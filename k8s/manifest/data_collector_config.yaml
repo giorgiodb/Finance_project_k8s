@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-collector
+  labels:
+    app: data-collector
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: data-collector
+  template:
+    metadata:
+      labels:
+        app: data-collector
+    spec:
+      containers:
+      - name: data-collector
+        image: giorgiodibartolo/hw3-data_collector:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 9998
+        env:
+        - name: METRICS_PORT
+          value: "9998"
+        - name: DATABASE_URL
+          value: "postgresql://hw1:password@database:5432/mydb"
+        - name: BOOTSTRAP_SERVERS
+          value: "kafka-service:9092"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: data-collector-service
+  labels:
+    app: data-collector
+spec:
+  selector:
+    app: data-collector
+  ports:
+    - name: datacoll
+      protocol: TCP
+      port: 9998
+      targetPort: 9998

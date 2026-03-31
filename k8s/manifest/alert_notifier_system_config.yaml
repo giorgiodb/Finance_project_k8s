@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-notifier-system
+  labels:
+    app: alert-notifier-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alert-notifier-system
+  template:
+    metadata:
+      labels:
+        app: alert-notifier-system
+    spec:
+      containers:
+      - name: alert-notifier-system
+        image: giorgiodibartolo/hw3-alert_notifier_system:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 9997
+        env:
+        - name: METRICS_PORT
+          value: "9997"
+        - name: BOOTSTRAP_SERVERS
+          value: "kafka-service:9092"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert-notifier-system-service
+  labels:
+    app: alert-notifier-system
+spec:
+  selector:
+    app: alert-notifier-system
+  ports:
+    - name: notifier
+      protocol: TCP
+      port: 9997
+      targetPort: 9997

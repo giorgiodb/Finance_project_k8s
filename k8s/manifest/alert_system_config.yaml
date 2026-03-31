@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-system
+  labels:
+    app: alert-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alert-system
+  template:
+    metadata:
+      labels:
+        app: alert-system
+    spec:
+      containers:
+      - name: alert-system
+        image: giorgiodibartolo/hw3-alert_system:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 9999
+        env:
+        - name: METRICS_PORT
+          value: "9999"
+        - name: DATABASE_URL
+          value: "postgresql://hw1:password@database:5432/mydb"
+        - name: BOOTSTRAP_SERVERS
+          value: "kafka-service:9092"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert-system-service
+  labels:
+    app: alert-system
+spec:
+  selector:
+    app: alert-system
+  ports:
+    - name: alerting
+      protocol: TCP
+      port: 9999
+      targetPort: 9999
